@@ -94,8 +94,9 @@ function enCache(nombre, clave, w, h, pintarFn) {
         const ctx = c.cv.getContext('2d');
         ctx.setTransform(pd, 0, 0, pd, 0, 0);
         ctx.clearRect(0, 0, w, h);
+        const antes = CTX_FUERA;   // las cachés pueden anidarse (una capa que usa el sprite de un electrón)
         CTX_FUERA = ctx;
-        try { pintarFn(); } finally { CTX_FUERA = null; }
+        try { pintarFn(); } finally { CTX_FUERA = antes; }
         c.clave = k;
     }
     return c.cv;
@@ -439,20 +440,21 @@ function modeloCable(cx, cy, r, desp, dir, t, moviendo) {
     recortar(E(cx, cy, r, r), () => {
         forma(R(cx - r, cy - r, 2 * r, 2 * r), { f: THEME.modelBg || '#111e2a' });
         const vib = MOV_REDUCIDO ? 0 : 1.3, spI = ionSprite();
-        red.iones.forEach(([x, y, f]) => pegar(spI, cx + x + Math.sin(t * 9 + f) * vib - 13, cy + y + Math.cos(t * 7.3 + f * 1.7) * vib - 13, 26, 26));
+        const ctx = cx2(), lim = (r + 17) * (r + 17);   // lo que cae fuera del círculo no se dibuja
+        red.iones.forEach(([x, y, f]) => { if (x * x + y * y < lim) ctx.drawImage(spI, cx + x + Math.sin(t * 9 + f) * vib - 13, cy + y + Math.cos(t * 7.3 + f * 1.7) * vib - 13, 26, 26); });
         const spE = electronSprite();
+        let estelas = '';   // las estelas van en un solo trazado: una sola llamada a stroke
         red.elec.forEach(([x, y, f]) => {
             let ex = x, ey = y;
             if (dir === 'd') ey = ((y + desp + perY / 2) % perY + perY) % perY - perY / 2;
             else ex = ((x - desp + per / 2) % per + per) % per - per / 2;
             // vaivén térmico pequeño (el movimiento desordenado), al que se suma el avance lento
             ex += Math.sin(t * 5.1 + f) * 1.6; ey += Math.cos(t * 4.3 + f) * 1.4;
-            if (moviendo) {
-                if (dir === 'd') forma(`M${cx + ex} ${cy + ey - 5}v${-12}`, { s: '#9fe0ff', sw: 2.4, lc: 'round', op: 0.38 });
-                else forma(`M${cx + ex + 5} ${cy + ey}h12`, { s: '#9fe0ff', sw: 2.4, lc: 'round', op: 0.38 });
-            }
-            pegar(spE, cx + ex - 7.5, cy + ey - 7.5, 15, 15);
+            if (ex * ex + ey * ey > lim) return;
+            if (moviendo) estelas += dir === 'd' ? `M${cx + ex} ${cy + ey - 5}v-12` : `M${cx + ex + 5} ${cy + ey}h12`;
+            ctx.drawImage(spE, cx + ex - 7.5, cy + ey - 7.5, 15, 15);
         });
+        if (estelas) forma(estelas, { s: '#9fe0ff', sw: 2.4, lc: 'round', op: 0.38 });
     });
     forma(E(cx, cy, r, r), { s: INK, sw: 8 });
     forma(E(cx, cy, r + 1, r + 1), { s: CF.cyan, sw: 2, dash: [6, 5] });

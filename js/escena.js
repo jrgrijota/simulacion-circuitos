@@ -257,19 +257,36 @@ function corriente(c) {
 const nombreR = (i) => (S.c.modo === 'ohm' ? 'R' : 'R' + SUB[i]);
 
 // ═════════ EL MONTAJE ═════════
-function dibujarMontaje(Pl) {
-    const s = S.sol, m = LAY.movil;
+// Lo que no se mueve (tablero, fuente, cables, aparatos, lecturas) se pinta una vez en dos capas
+// auxiliares y solo se vuelve a pintar cuando cambia el estado; en cada fotograma solo se
+// dibujan los electrones y lo que depende del tiempo (anillo, sello). Antes se repintaba todo.
+function claveCirc() {
+    const c = S.c;
+    return [c.modo, c.V, c.R, c.Rs.join(','), c.n, c.pres.join(','), c.cerrado, S.receptor, S.vista, S.electrones, LAY.movil, temaActual(),
+        document.fonts ? document.fonts.status : ''].join('|');
+}
+const claveEscena = () => claveCirc() + '|' + S.angC.toFixed(1);
+// Igual que capaMundo pero para un rectángulo cualquiera del lienzo (con margen para la sombra de la tarjeta)
+function capaRect(nombre, clave, x, y, w, h, fn) {
+    const cv = enCache(nombre, clave, w + 12, h + 12, () => grupo({ x: 2 - x, y: 2 - y }, fn));
+    pegar(cv, x - 2, y - 2, w + 12, h + 12);
+}
+// Pinta fn en una capa del tamaño del mundo y la pega (las coordenadas de fn son las del plano, con su desplazamiento)
+function capaMundo(nombre, Pl, fn) {
+    const W = LAY.mundo.w, H = LAY.mundo.h;
+    const cv = enCache(nombre, claveEscena(), W, H, () => grupo({ x: Pl.off[0], y: Pl.off[1] }, fn));
+    pegar(cv, -Pl.off[0], -Pl.off[1], W, H);
+}
+function montajeBase(Pl) {
     tablero(Pl.tab.x, Pl.tab.y, Pl.tab.w, Pl.tab.h);
     const F = Pl.fuente;
     escalado(F.x, F.y, F.k, () => fuente(F.x, F.y, S.c.V));
     Pl.cables.forEach(([pts, t]) => cable(redondo(pts), ...(t || [])));
     if (Pl.volt) Pl.volt.puntas.forEach((d, i) => { forma(d, { s: INK, sw: 6, lc: 'round' }); forma(d, { s: i ? '#e2342c' : '#2a3139', sw: 3.2, lc: 'round' }); });
     Pl.nudos.forEach(([x, y]) => nudo(x, y));
-    // electrones: en todos los cables desde el principio, quietos si no hay corriente; ninguno dentro de la fuente
-    if (S.electrones) Pl.tramos.forEach(([x1, y1, x2, y2], j) => {
-        const L = Math.hypot(x2 - x1, y2 - y1), ph = ((S.desp[j] || 0) % 22 + 22) % 22;
-        for (let t = 14 - ph + 22; t < L - 10; t += 22) { if (t < 8) continue; electron(x1 + (x2 - x1) * t / L, y1 + (y2 - y1) * t / L, m ? 0.92 : 1); }
-    });
+}
+function montajeAlto(Pl) {
+    const s = S.sol, m = LAY.movil, F = Pl.fuente;
     Pl.sentidos.forEach(([x, y, d, c]) => { if (corriente(c) > 1e-9) sentido(x, y, d, m ? 0.85 : 1); });
     Pl.bornas.forEach(([x, y], i) => escalado(x, y, F.k, () => borna(x, y, i === 0)));
     Pl.amps.forEach(a => dibujarAmp(a, corriente(a.c)));
@@ -286,6 +303,21 @@ function dibujarMontaje(Pl) {
     marcaModelo(Pl.marca.x, Pl.marca.y);
     if (S.vista === 'montaje') leyendaT(Pl.ley[0], Pl.ley[1], S.electrones, m);
 }
+function dibujarMontaje(Pl) {
+    const m = LAY.movil;
+    capaMundo('montaje-base', Pl, () => montajeBase(Pl));
+    // electrones: en todos los cables desde el principio, quietos si no hay corriente; ninguno dentro de la fuente
+    if (S.electrones) {
+        const sp = electronSprite(), ctx = cx2(), sz = 14 * (m ? 0.92 : 1);
+        Pl.tramos.forEach(([x1, y1, x2, y2], j) => {
+            const L = Math.hypot(x2 - x1, y2 - y1), ph = ((S.desp[j] || 0) % 22 + 22) % 22;
+            for (let t = 14 - ph + 22; t < L - 10; t += 22) { if (t < 8) continue; ctx.drawImage(sp, x1 + (x2 - x1) * t / L - sz / 2, y1 + (y2 - y1) * t / L - sz / 2, sz, sz); }
+        });
+    }
+    capaMundo('montaje-alto', Pl, () => montajeAlto(Pl));
+    // el anillo de «receptor quitado» dura unos segundos: va fuera de la capa
+    Pl.rec.forEach(r => { const e = S.sol.el[r.i]; if (e && S.momento && S.momento.i === r.i && millis() < S.momento.hasta && !e.pres) anillo(r.x, r.y - 40 * r.k, 34 * r.k); });
+}
 function dibujarAmp(a, I) {
     escalado(a.x, a.y, a.k, () => multimetro(a.x - 46, a.y - 143, fx(I, 3), 'A'));
     const xm = a.x - 46 * a.k, ym = a.y - 143 * a.k, cw = anchoT(a.cap, { fs: 12.5, w: 600 }) + 18;
@@ -301,7 +333,6 @@ function dibujarReceptor(r) {
         if (S.receptor === 'bombilla') { manchaBombilla(r.x, r.y, e.pres ? brillo(e.P) : 0); bombilla(r.x, r.y, brillo(e.P), placa, o); }
         else resistencia(r.x, r.y, e.R, e.P / (e.P + 2), o);
     });
-    if (S.momento && S.momento.i === r.i && millis() < S.momento.hasta && !e.pres) anillo(r.x, r.y - 40 * r.k, 34 * r.k);
 }
 function anillo(x, y, r) {
     forma(E(x, y, r, r), { s: INK, sw: 7 });
@@ -370,7 +401,7 @@ function dibujarMundo() {
     const clip = m ? R(0, 0, W, H, 22) : `M0 24A24 24 0 0 1 24 0H${W - 24}A24 24 0 0 1 ${W} 24V${H}H0Z`;
     recortar(clip, () => {
         grupo({ x: Pl.off[0], y: Pl.off[1] }, () => {
-            if (S.vista === 'esquema') dibujarEsquema(Pl); else dibujarMontaje(Pl);
+            if (S.vista === 'esquema') capaMundo('esquema', Pl, () => dibujarEsquema(Pl)); else dibujarMontaje(Pl);
             if (m && S.vista === 'montaje') {} // la leyenda ya va dentro
             dibujarSello(Pl);
         });
@@ -467,11 +498,16 @@ function panelParalelo() {
         i18n.t('Todas tienen la tensión de la fuente, {v} V. La corriente total se reparte entre las ramas: {is} = {i} A.', { v: fx(c.V, 1), is: pres.map(i => fx(s.el[i].I, 3)).join(' + '), i: fx(s.I, 3) }), datos);
 }
 function dibujarPanel() {
-    const Pn = LAY.panel, m = LAY.movil, x = Pn.x, y = Pn.y, w = Pn.w, px = x + 24, iw = w - 48;
-    card(x, y, w, Pn.h, m ? 22 : 24, THEME.panelBg);
-    const st = estadoPanel();
+    const Pn = LAY.panel, st = estadoPanel();
     if (st.tag !== S.tag) { S.tag = st.tag; S.tagT0 = millis(); }
     anunciar({ tag: st.tag + '|' + st.msg.slice(0, 40), txt: st.tag + '. ' + st.msg });
+    // el rótulo «salta» durante 450 ms; pasado ese rato el panel solo cambia con el estado: se pinta una vez
+    if (!MOV_REDUCIDO && millis() - S.tagT0 < 500) pintarPanel(st);
+    else capaRect('panel', claveCirc() + '|' + JSON.stringify(st), Pn.x, Pn.y, Pn.w, Pn.h, () => pintarPanel(st));
+}
+function pintarPanel(st) {
+    const Pn = LAY.panel, m = LAY.movil, x = Pn.x, y = Pn.y, w = Pn.w, px = x + 24, iw = w - 48;
+    card(x, y, w, Pn.h, m ? 22 : 24, THEME.panelBg);
     const fsT = m ? 15 : 16;
     const tw = anchoT(st.tag, { fs: fsT, w: 700 }) + (m ? 30 : 34), th = m ? 32 : 34;
     grupo({ x: px + tw / 2, y: y + (m ? 32 : 36), s: salto(S.tagT0) }, () => {
@@ -508,15 +544,21 @@ function dibujarPanel() {
 
 // ═════════ MODELO: el cable por dentro ═════════
 function dibujarModelo() {
-    const Mo = LAY.modelo, m = LAY.movil, x = Mo.x, y = Mo.y, w = Mo.w, h = Mo.h, Pl = planoActual();
+    const Mo = LAY.modelo, Pl = planoActual(), I = corriente(Pl.marca.c);
+    capaRect('modelo', claveCirc() + '|' + (I > 1e-9 ? I : 0), Mo.x, Mo.y, Mo.w, Mo.h, () => pintarModelo(Pl, I));
+    const m = LAY.movil, r = m ? 68 : 70;
+    modeloCable(Mo.x + 22 + r, Mo.y + Mo.h / 2 + 16, r, S.despMod, Pl.marca.dir, S.t, I > 1e-9);
+}
+// Lo fijo del modelo (tarjeta, rótulos y cifras); el cable por dentro se anima fuera, en cada fotograma
+function pintarModelo(Pl, I) {
+    const Mo = LAY.modelo, m = LAY.movil, x = Mo.x, y = Mo.y, w = Mo.w, h = Mo.h;
     card(x, y, w, h, m ? 22 : 24);
     const t = i18n.t(m ? 'Modelo: el cable por dentro' : 'Modelo: así imaginamos el cable por dentro'), fs = 14.5, tw = anchoT(t, { fs, w: 600 }) + 30;
     forma(R(x + 16, y + 12, tw, 30, 15), { f: '#0f2c45', s: CF.cyan, sw: 2 });
     T(x + 31, y + 32, t, { fs, w: 600, c: '#eef7ff' });
     forma(E(x + 16 + tw + 18, y + 27, 11, 11), { f: CF.cyan, s: INK, sw: 2.2 });
     T(x + 16 + tw + 18, y + 31.5, '1', { fs: 13, w: 700, a: 'middle', c: INK });
-    const I = corriente(Pl.marca.c), r = m ? 68 : 70, cx = x + 22 + r, cy = y + h / 2 + 16, mov = I > 1e-9;
-    modeloCable(cx, cy, r, S.despMod, Pl.marca.dir, S.t, mov);
+    const r = m ? 68 : 70, cx = x + 22 + r, cy = y + h / 2 + 16, mov = I > 1e-9;
     const lx = cx + r + 22; let ly = cy - r + 26;
     const spI = ionSprite();
     pegar(spI, lx + 8 - 13, ly - 5 - 13, 26, 26);
@@ -681,19 +723,30 @@ function huecosGraficas() {
     const gw = n === 1 ? gw0 : (gw0 - 10) / 2;
     return { px, gw, y0, gh, n, pos: (i) => px + i * (gw + 10) };
 }
+function claveGraf() {
+    return claveCirc() + '|' + S.verG + '|' + S.zoom + '|' + S.medidas.map(md => md.R + ':' + md.V + ':' + md.I).join(';');
+}
 function dibujarGraficas() {
     const G_ = LAY.graf, m = LAY.movil;
+    if (S.zoom === 'g2' && S.c.modo === 'ohm') S.zoom = null;
+    const k = claveGraf();
+    capaRect('graf', k, G_.x, G_.y, G_.w, G_.h, () => pintarGraficas(false));
+    // ampliada en escritorio: ocupa el sitio del tablero
+    if (S.zoom && !m) { const Wm = LAY.mundo.w, Hm = LAY.mundo.h; capaRect('graf-zoom', k, 0, 0, Wm, Hm, () => pintarGraficas(true)); }
+}
+function pintarGraficas(soloZoom) {
+    const G_ = LAY.graf, m = LAY.movil;
+    if (soloZoom) {
+        const g = confGraficas(), Z = zonaZoom(), Wm = LAY.mundo.w, Hm = LAY.mundo.h;
+        forma(`M0 ${Hm}V24Q0 0 24 0H${Wm - 24}Q${Wm} 0 ${Wm} 24V${Hm}Z`, { f: THEME.panelBg });
+        grafica(Z.x, Z.y, Z.w, Z.h, g[S.zoom === 'g1' ? 0 : 1], { grande: true });
+        return;
+    }
     card(G_.x, G_.y, G_.w, G_.h, m ? 22 : 24);
     T(G_.x + (m ? 18 : 22), G_.y + (m ? 32 : 31), i18n.t(S.c.modo === 'ohm' ? 'Ley de Ohm' : 'Barras'), { fs: m ? 17 : 18, w: 700 });
     const g = confGraficas(), H = huecosGraficas(), k = (id) => id === 'g1' ? 0 : 1;
-    if (S.zoom && !g[k(S.zoom)]) S.zoom = null;
     if (m && S.zoom) { grafica(H.px, H.y0, G_.w - 24, H.gh, g[k(S.zoom)], { grande: true }); return; }
     g.forEach((o, i) => grafica(H.pos(i), H.y0, H.gw, H.gh, o));
-    if (S.zoom) {
-        const Z = zonaZoom(), Wm = LAY.mundo.w, Hm = LAY.mundo.h;
-        forma(`M0 ${Hm}V24Q0 0 24 0H${Wm - 24}Q${Wm} 0 ${Wm} 24V${Hm}Z`, { f: THEME.panelBg });
-        grafica(Z.x, Z.y, Z.w, Z.h, g[k(S.zoom)], { grande: true });
-    }
 }
 function zonaZoom() {
     if (LAY.movil) { const H = huecosGraficas(); return { x: H.px, y: H.y0, w: LAY.graf.w - 24, h: H.gh }; }
@@ -808,11 +861,13 @@ function reiniciar() {
     const md = S.c.modo;
     S.c = circuitoNuevo(); S.c.modo = md;
     S.medidas = []; S.sello = null; S.momento = null; S.tCierre = -1e9; S.angC = 0; S.zoom = null;
+    reiniciarOrden();
     recalcular(); actualizarUI(); rehacerComposicion();
 }
 function cambiarModo(md, forzar) {
     if (md === S.c.modo && !forzar) return;
     S.c.modo = md; S.zoom = null; S.sello = null; S.momento = null; S.tCierre = -1e9;
+    reiniciarOrden();
     recalcular();
     ALTO_MANDOS_M = 0;
     actualizarUI();
@@ -820,6 +875,14 @@ function cambiarModo(md, forzar) {
     colocarSello();
     setTimeout(ajustarAltoMandos, 0);
 }
+// ¿R₃ es la que más brilla por sus resistencias? (Serie: la mayor; Paralelo: la menor)
+function ordenR3() {
+    const Rs = S.c.Rs;
+    if (S.c.modo === 'serie') return Rs[2] > Rs[0] && Rs[2] > Rs[1];
+    if (S.c.modo === 'paralelo') return Rs[2] < Rs[0] && Rs[2] < Rs[1];
+    return false;
+}
+function reiniciarOrden() { S.ordPrev = ordenR3(); S.ordHecho = false; }
 function comprobarRetos() {
     const s = S.sol, c = S.c;
     if (c.modo === 'ohm' && c.cerrado && Math.abs(s.I - 0.5) < 1e-9) {
@@ -831,9 +894,13 @@ function comprobarRetos() {
         S.medidas.forEach(md => { if (md.I > 0) (porR[md.R] = porR[md.R] || new Set()).add(md.V); });
         if (Object.values(porR).filter(st => st.size >= 5).length >= 2) RETOS_ESCENA.hecho('rectas');
     }
-    const todas = s.el.length === 3 && s.el.every(e => e.pres) && s.I > 0;
-    if (c.modo === 'serie' && todas && s.el[2].P > s.el[0].P + 1e-9 && s.el[2].P > s.el[1].P + 1e-9) RETOS_ESCENA.hecho('atras');
-    if (c.modo === 'paralelo' && todas && s.el[2].P > s.el[0].P + 1e-9 && s.el[2].P > s.el[1].P + 1e-9) RETOS_ESCENA.hecho('alreves');
+    // «La de atrás» y «Al revés»: hay que CAMBIAR el orden de las resistencias hasta que R₃ brille más
+    // (con los valores de partida, 10-20-30 Ω, en Serie ya brillaba más R₃ y se conseguía sin hacer nada)
+    const todas = s.el.length === 3 && s.el.every(e => e.pres) && s.I > 0, ord = ordenR3();
+    if (ord && S.ordPrev === false) S.ordHecho = true;
+    S.ordPrev = ord;
+    if (c.modo === 'serie' && todas && ord && S.ordHecho) RETOS_ESCENA.hecho('atras');
+    if (c.modo === 'paralelo' && todas && ord && S.ordHecho) RETOS_ESCENA.hecho('alreves');
     if (c.modo === 'paralelo' && c.n === 2 && c.cerrado && s.el.every(e => e.pres) && Math.abs(s.Req - 10) < 1e-9) RETOS_ESCENA.hecho('req10');
 }
 
@@ -891,6 +958,8 @@ function setup() {
     cambiarModo('ohm', true);
     fitCanvas();
     aplicarUrl();
+    // pestaña oculta: se detiene el dibujo; al volver, avanzar() acota el salto de tiempo
+    document.addEventListener('visibilitychange', () => { if (document.hidden) noLoop(); else loop(); });
     if (window.ResizeObserver) new ResizeObserver(() => colocarSello()).observe($('escena'));
     window.addEventListener('resize', colocarSello);
     setTimeout(() => { colocarSello(); ajustarAltoMandos(); }, 60);
@@ -902,7 +971,7 @@ function draw() {
     avanzar();
     const E1 = LAY.esc, m = LAY.movil;
     card(E1.x, E1.y, E1.w, E1.h, m ? 22 : 24);
-    dibujarMundo();
+    if (!S.zoom || m) dibujarMundo();   // con la gráfica ampliada en escritorio, tapa el tablero: no se dibuja
     if (m) card(LAY.mandos.x, LAY.mandos.y, LAY.mandos.w, LAY.mandos.h, 22);
     else forma(`M0 ${LAY.mandos.y}H${LAY.mandos.w}`, { s: THEME.cardEdge, sw: 1.5 });
     dibujarPanel();
@@ -1045,6 +1114,7 @@ function aplicarUrl() {
         retos:       (v) => { if (si(v)) abrirRetos(); },
     });
     if (!S.c.cerrado) S.angC = -36;
+    reiniciarOrden();
     recalcular(); actualizarUI();
     if (q.has('modo') || q.has('receptores')) { rehacerComposicion(); setTimeout(ajustarAltoMandos, 0); }
 }
