@@ -566,7 +566,7 @@ function grafBarras() {
     if (serie && s.I > 0) { let acc = 0; fuenteB.seg = []; fuenteB.segLab = []; s.el.forEach((e, i) => { fuenteB.segLab.push([acc + e.V / 2, 'V' + SUB[i], e.V]); acc += e.V; if (i < n - 1) fuenteB.seg.push(acc); }); }
     bv.push(fuenteB);
     const bi = s.el.map((e, i) => ({ lab: 'I' + SUB[i], v: e.I, c: '#7cc4ff', hueco: !e.pres, top: fx(e.I, 2) }));
-    const tot = { lab: 'total', v: s.I, c: '#7cc4ff', act: true, top: fx(s.I, 2) };
+    const tot = { lab: i18n.t('total'), v: s.I, c: '#7cc4ff', act: true, top: fx(s.I, 2) };
     if (!serie && s.I > 0) { let acc = 0; tot.seg = []; tot.segLab = []; const pr = s.el.map((e, i) => [e, i]).filter(([e]) => e.I > 0); pr.forEach(([e, i], k) => { tot.segLab.push([acc + e.I / 2, 'I' + SUB[i], e.I]); acc += e.I; if (k < pr.length - 1) tot.seg.push(acc); }); }
     bi.push(tot);
     const Imx = tramoI(Math.max(...bi.map(b => b.v), 0)), dI = Imx <= 1 ? 2 : 1;
@@ -577,7 +577,7 @@ function grafBarras() {
 }
 function tablaOhm() {
     const filas = S.medidas.map((md, i) => [String(i + 1), String(md.R), fx(md.V, 1), fx(md.I, 3), md.I > 0 ? fx(md.V / md.I, 1) : '—']);
-    return { tabla: true, tit: i18n.t('Medidas anotadas'), cols: ['N.º', 'R (Ω)', 'V (V)', 'I (A)', 'V / I (Ω)'], filas,
+    return { tabla: true, tit: i18n.t('Medidas anotadas'), cols: [i18n.t('N.º'), 'R (Ω)', 'V (V)', 'I (A)', 'V / I (Ω)'], filas,
         vacia: i18n.t('Pulsa «＋ Anotar medida» para añadir filas.') };
 }
 function tablaRec() {
