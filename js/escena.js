@@ -412,7 +412,7 @@ function panelOhm() {
         [i18n.t('tensión V'), fx(c.V, 2) + ' V', THEME.V], [i18n.t('intensidad I'), fI(s.I), THEME.I], [i18n.t('resistencia R'), c.R + ' Ω', THEME.R],
         ['V / I', s.I > 0 ? fx(c.V / s.I, 1) + ' Ω' : '—', THEME.R, s.I > 0 ? '= R' : ''], [i18n.t('potencia P'), fP(e.P), THEME.P], [i18n.t('medidas'), String(S.medidas.length), THEME.mut],
     ];
-    const nota = bomb ? i18n.t('Bombilla ideal: en una real, el filamento caliente tiene más resistencia.') : '';
+    const nota = bomb ? i18n.t('Bombilla ideal: en una real, R sube con el calor.') : '';
     if (!c.cerrado) return r6(i18n.t('CIRCUITO ABIERTO'), THEME.tagRojo, i18n.t('no pasa corriente'),
         i18n.t('Con el interruptor abierto no hay camino: los electrones se quedan quietos. La fuente sigue marcando {v} V.', { v: fx(c.V, 1) }), datos);
     if (c.V === 0) return r6(i18n.t('SIN TENSIÓN'), THEME.tagNeutro, i18n.t('la fuente marca 0 V'),
@@ -486,7 +486,11 @@ function dibujarPanel() {
     const my = st.nota ? (m ? 72 : 80) : (m ? 76 : 84), lead = fs * (st.nota ? 1.27 : 1.36);
     lin.forEach((t, i) => T(px, y + my + i * lead, t, { fs, w: 500 }));
     let yl = y + my + Math.max(2, lin.length) * lead - (m ? 4 : 6);
-    if (st.nota) { const fn = caber(st.nota, iw, { fs: 13, sys: true }); T(px, yl + 4, st.nota, { fs: fn, c: THEME.mut, sys: true }); yl += 12; }
+    if (st.nota) {   // nota en una o dos líneas, sin encogerla (legible desde el fondo del aula)
+        const ln = partir(st.nota, iw, { fs: 11, sys: true }).slice(0, 2);
+        ln.forEach((t, i) => T(px, yl + 6 + i * 16, t, { fs: 11, c: THEME.mut, sys: true }));
+        yl += 14 + (ln.length - 1) * 16;
+    }
     const ly = Math.min(yl, y + Pn.h - (m ? 96 : 100));
     forma(`M${px} ${ly}H${x + w - 24}`, { s: THEME.linea, sw: 1.4 });
     const cw = iw / 3;

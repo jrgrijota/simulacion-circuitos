@@ -50,20 +50,20 @@ body .barra-sus .sus-info em { font-style: normal; font-size: .88rem; color: var
 /* ── Mandos (franja de abajo de la tarjeta de la escena) ── */
 .mandos-cine { gap: calc(var(--u) * 12); }
 .mandos-cine .fila-uno { display: flex; align-items: center; gap: calc(var(--u) * 12); min-height: calc(var(--u) * 40); }
-.mandos-cine .boton-suelto, .mandos-cine .selector { height: calc(var(--u) * 40); font-size: calc(var(--u) * 15.5); }
-.mandos-cine .selector select { font-size: calc(var(--u) * 15.5); }
+.mandos-cine .boton-suelto, .mandos-cine .selector { height: calc(var(--u) * 40); font-size: calc(var(--u) * var(--l15-5)); }
+.mandos-cine .selector select { font-size: calc(var(--u) * var(--l15-5)); }
 .mandos-cine .fila-dos { display: grid; grid-template-columns: repeat(3, calc(var(--u) * 184)) auto; gap: 0 calc(var(--u) * 24); align-items: start; }
 .mandos-cine .fila-slider { height: calc(var(--u) * 22); }
-.mandos-cine .fila-slider label { font-size: calc(var(--u) * 15.5) !important; }
-.mandos-cine .valor-slider { font-size: calc(var(--u) * 16.5) !important; }
+.mandos-cine .fila-slider label { font-size: calc(var(--u) * var(--l15-5)) !important; }
+.mandos-cine .valor-slider { font-size: calc(var(--u) * var(--l16-5)) !important; }
 body.theme-light:not(.theme-marca) body.theme-light:not(.theme-marca) body.theme-light:not(.theme-marca) body.theme-marca body.theme-marca body.theme-marca body.theme-contrast body.theme-contrast body.theme-contrast .mandos-cine .fila-sl input[type="range"] { display: block; width: 100%; margin: calc(var(--u) * 6) 0 0; }
-.mandos-cine .slider-bounds { margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * 12.5); }
-.mandos-cine .fila-dos .interruptor { height: calc(var(--u) * 40); font-size: calc(var(--u) * 15.5); gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 12); }
-.mandos-cine .fila-dos .nota-mando { grid-column: 3 / 5; margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * 14.5); line-height: 1.4; color: var(--muted); }
+.mandos-cine .slider-bounds { margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * var(--l12-5)); }
+.mandos-cine .fila-dos .interruptor { height: calc(var(--u) * 40); font-size: calc(var(--u) * var(--l15-5)); gap: calc(var(--u) * 10); margin-top: calc(var(--u) * 12); }
+.mandos-cine .fila-dos .nota-mando { grid-column: 3 / 5; margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * var(--l14-5)); line-height: 1.4; color: var(--muted); }
 .mandos-cine .fila-dos .nota-mando strong { color: var(--title); }
-.mandos-cine > .nota-mando { margin: 0; font-size: calc(var(--u) * 15); line-height: 1.45; color: var(--muted); }
+.mandos-cine > .nota-mando { margin: 0; font-size: calc(var(--u) * var(--l15)); line-height: 1.45; color: var(--muted); }
 .mandos-cine > .nota-mando strong { color: var(--title); }
-.mandos-cine kbd { font: 600 calc(var(--u) * 13) var(--font-fun); padding: 0 calc(var(--u) * 5); border: 1.5px solid var(--line); border-radius: calc(var(--u) * 5); background: var(--hundido); color: var(--title); }
+.mandos-cine kbd { font: 600 calc(var(--u) * var(--l13)) var(--font-fun); padding: 0 calc(var(--u) * 5); border: 1.5px solid var(--line); border-radius: calc(var(--u) * 5); background: var(--hundido); color: var(--title); }
 
 /* ── Paneles: ecuaciones y tabla, enlace para clase ── */
 .ayuda-sub { margin: 4px 0 0; font: 700 1.02rem var(--font-fun) !important; color: var(--title); }
@@ -134,27 +134,27 @@ body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-panel { top: 50px;
     position: absolute; display: inline-flex; align-items: center; justify-content: center;
     height: calc(var(--u) * 24); padding: 0; border-radius: calc(var(--u) * 7);
     border: 1.6px solid #0a7fb0; background: #eef6fc; color: #0a5f86;
-    font: 700 calc(var(--u) * 14.5) system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 0 rgba(7, 26, 43, .35);
+    font: 700 calc(var(--u) * var(--l14-5)) system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 0 rgba(7, 26, 43, .35);
 }
 .boton-zoom:hover, .boton-zoom[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .boton-zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.boton-zoom-cerrar { height: calc(var(--u) * 32); font-size: calc(var(--u) * 17); }
+.boton-zoom-cerrar { height: calc(var(--u) * 32); font-size: calc(var(--u) * var(--l17)); }
 body.theme-contrast .boton-zoom { background: #000; color: #fff; border-color: #ffff00; }
 
 
 /* ════ Circuitos: mandos propios ════ */
 .mandos-cine { gap: calc(var(--u) * 10); }
-.mandos-cine .lbl-mando { color: var(--muted); font: 600 calc(var(--u) * 15.5) var(--font-fun); white-space: nowrap; }
-.mandos-cine .boton-suelto { height: calc(var(--u) * 40); font-size: calc(var(--u) * 15.5); padding: 0 calc(var(--u) * 16); white-space: nowrap; }
-.mandos-cine .interruptor { height: calc(var(--u) * 40); font-size: calc(var(--u) * 15.5); gap: calc(var(--u) * 10); }
+.mandos-cine .lbl-mando { color: var(--muted); font: 600 calc(var(--u) * var(--l15-5)) var(--font-fun); white-space: nowrap; }
+.mandos-cine .boton-suelto { height: calc(var(--u) * 40); font-size: calc(var(--u) * var(--l15-5)); padding: 0 calc(var(--u) * 16); white-space: nowrap; }
+.mandos-cine .interruptor { height: calc(var(--u) * 40); font-size: calc(var(--u) * var(--l15-5)); gap: calc(var(--u) * 10); }
 /* Deslizadores: Ley de Ohm, dos anchos; Serie y Paralelo, la tensión y R₁ R₂ R₃ */
 .mandos-cine .fila-sls { display: grid; gap: 0 calc(var(--u) * 32); grid-template-columns: 1fr 1fr; align-items: start; }
 body:not(.modo-ohm) .mandos-cine .fila-sls { grid-template-columns: calc(var(--u) * 290) repeat(3, 1fr); gap: 0 calc(var(--u) * 24); }
 .mandos-cine .fila-sl input[type="range"] { display: block; width: 100%; margin: calc(var(--u) * 6) 0 0; }
-.mandos-cine .slider-bounds { margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * 12.5); }
+.mandos-cine .slider-bounds { margin: calc(var(--u) * 4) 0 0; font-size: calc(var(--u) * var(--l12-5)); }
 .mandos-cine .fila-slider { height: calc(var(--u) * 22); }
-.mandos-cine .fila-slider label { font-size: calc(var(--u) * 15.5) !important; }
-.mandos-cine .valor-slider { font-size: calc(var(--u) * 16.5) !important; font-variant-numeric: tabular-nums; }
+.mandos-cine .fila-slider label { font-size: calc(var(--u) * var(--l15-5)) !important; }
+.mandos-cine .valor-slider { font-size: calc(var(--u) * var(--l16-5)) !important; font-variant-numeric: tabular-nums; }
 body.n2 .mandos-cine .sl-r3 { opacity: .38; }
 /* Colores de las magnitudes: V ámbar, R lila (los mismos del tablero y del panel) */
 .mandos-cine .mag-V { color: #ffc061 !important; }
@@ -173,7 +173,7 @@ body.modo-ohm .mandos-cine .boton-int { min-width: calc(var(--u) * 196); }
 .boton-int .ico-int { display: inline-block; min-width: 1em; text-align: center; }
 .boton-int[aria-pressed="true"] { border-color: var(--change); color: var(--change); }
 .boton-prim {
-    min-width: calc(var(--u) * 200); justify-content: center; font-weight: 700 !important; font-size: calc(var(--u) * 16) !important;
+    min-width: calc(var(--u) * 200); justify-content: center; font-weight: 700 !important; font-size: calc(var(--u) * var(--l16)) !important;
     background: var(--accent) !important; color: var(--accent-ink) !important; border-color: var(--accent) !important;
 }
 .boton-prim:hover { filter: brightness(1.08); }
@@ -181,7 +181,7 @@ body.modo-ohm .mandos-cine .boton-int { min-width: calc(var(--u) * 196); }
 #btn-borrar-med:disabled { opacity: .45; cursor: default; box-shadow: none; }
 /* Receptores 2 · 3 */
 .mandos-cine .carril.receptores-n { display: flex; height: calc(var(--u) * 40); padding: calc(var(--u) * 4); width: calc(var(--u) * 100); }
-.mandos-cine .carril.receptores-n .carril-btn { flex: 1; justify-content: center; height: 100%; padding: 0; font-size: calc(var(--u) * 15.5); }
+.mandos-cine .carril.receptores-n .carril-btn { flex: 1; justify-content: center; height: 100%; padding: 0; font-size: calc(var(--u) * var(--l15-5)); }
 /* R₁ R₂ R₃ conectadas (pulsadas) o quitadas (tachadas) */
 .toggles-r { display: inline-flex; gap: calc(var(--u) * 6); }
 .mandos-cine .toggle-r { width: calc(var(--u) * 52); min-width: 0; padding: 0; justify-content: center; font-weight: 700; position: relative; }
@@ -200,7 +200,7 @@ body.modo-ohm .mandos-cine .boton-int { min-width: calc(var(--u) * 196); }
 
 /* ── Gráfica · Tabla en la cabecera de la tarjeta de la gráfica ── */
 .carril-escena { position: absolute; display: flex; height: calc(var(--u) * 34); padding: calc(var(--u) * 3); box-sizing: border-box; }
-.carril-escena .carril-btn { flex: 1; justify-content: center; height: 100%; padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * 14.5); white-space: nowrap; }
+.carril-escena .carril-btn { flex: 1; justify-content: center; height: 100%; padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * var(--l14-5)); white-space: nowrap; }
 
 /* ── Bombillas, resistencias e interruptor: zonas pulsables sobre el lienzo ── */
 .zonas { position: absolute; inset: 0; pointer-events: none; }
@@ -242,12 +242,12 @@ body.theme-contrast .zona-lienzo:focus-visible { outline-color: #ffff00; }
     .toggles-r { margin-left: auto; }
     .mandos-cine .boton-int, body.modo-ohm .mandos-cine .boton-int { min-width: calc(var(--u) * 186); }
     body.modo-ohm .mandos-cine .boton-prim { flex: 1; min-width: 0; }
-    .mandos-cine > .nota-mando { margin: 0; font-size: calc(var(--u) * 12.5); }
+    .mandos-cine > .nota-mando { margin: 0; font-size: calc(var(--u) * var(--l12-5)); }
     .aviso-clasica { position: static; margin: 0 10px 8px; white-space: normal; width: fit-content; }
     .aviso-clasica small { display: none; }
 }
 @media (max-width: 760px) {
-    .mandos-cine .lbl-mando { font-size: calc(var(--u) * 14); }
+    .mandos-cine .lbl-mando { font-size: calc(var(--u) * var(--l14)); }
     .mandos-cine .carril.receptores-n { width: calc(var(--u) * 78); }
     .toggles-r { margin-left: auto; gap: calc(var(--u) * 5); }
     .mandos-cine .toggle-r { width: calc(var(--u) * 46); }
