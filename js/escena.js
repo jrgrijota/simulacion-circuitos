@@ -891,7 +891,6 @@ function setup() {
     cambiarModo('ohm', true);
     fitCanvas();
     aplicarUrl();
-    iniciarAviso();
     if (window.ResizeObserver) new ResizeObserver(() => colocarSello()).observe($('escena'));
     window.addEventListener('resize', colocarSello);
     setTimeout(() => { colocarSello(); ajustarAltoMandos(); }, 60);
@@ -1050,13 +1049,6 @@ function aplicarUrl() {
     if (q.has('modo') || q.has('receptores')) { rehacerComposicion(); setTimeout(ajustarAltoMandos, 0); }
 }
 
-// ═════════ AVISO DE LA VERSIÓN ANTERIOR ═════════
-function iniciarAviso() {
-    const a = $('aviso-clasica'); if (!a) return;
-    let visto = false; try { visto = localStorage.getItem('sim-circuitos-aviso-clasica') === '1'; } catch (e) { /* nada */ }
-    a.hidden = visto;
-    $('aviso-cerrar').addEventListener('click', () => { a.hidden = true; try { localStorage.setItem('sim-circuitos-aviso-clasica', '1'); } catch (e) { /* nada */ } fitCanvas(); colocarSello(); });
-}
 
 // ═════════ SELLO simulaciencia.es ═════════
 // En escritorio, en vertical en el margen izquierdo junto a la escena si cabe; si no, abajo.

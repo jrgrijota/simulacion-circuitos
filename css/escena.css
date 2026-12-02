@@ -212,15 +212,6 @@ body.modo-ohm .mandos-cine .boton-int { min-width: calc(var(--u) * 196); }
 .zona-lienzo:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 body.theme-contrast .zona-lienzo:focus-visible { outline-color: #ffff00; }
 
-/* ── Aviso de la versión anterior (discreto, abajo a la derecha; se puede cerrar) ── */
-.aviso-clasica {
-    position: fixed; right: 14px; bottom: 6px; z-index: 30; display: flex; align-items: center; gap: 6px;
-    padding: 2px 3px 2px 12px; border-radius: 999px; background: var(--hundido); border: 1.5px solid var(--line);
-    color: var(--muted); font: 500 .8rem system-ui, sans-serif; white-space: nowrap;
-}
-.aviso-clasica a { color: var(--accent); font-weight: 600; }
-.aviso-clasica small { font-size: .74rem; opacity: .85; }
-.aviso-clasica .boton-cerrar { flex: none; width: 22px; height: 22px; min-width: 0; padding: 0; font-size: .72rem; }
 
 /* ── Móvil ── */
 @media (max-width: 760px) {
@@ -243,8 +234,6 @@ body.theme-contrast .zona-lienzo:focus-visible { outline-color: #ffff00; }
     .mandos-cine .boton-int, body.modo-ohm .mandos-cine .boton-int { min-width: calc(var(--u) * 186); }
     body.modo-ohm .mandos-cine .boton-prim { flex: 1; min-width: 0; }
     .mandos-cine > .nota-mando { margin: 0; font-size: calc(var(--u) * var(--l12-5)); }
-    .aviso-clasica { position: static; margin: 0 10px 8px; white-space: normal; width: fit-content; }
-    .aviso-clasica small { display: none; }
 }
 @media (max-width: 760px) {
     .mandos-cine .lbl-mando { font-size: calc(var(--u) * var(--l14)); }
