@@ -76,7 +76,7 @@ En 2.º ESO la simulación sirve para presentar el circuito eléctrico, sus elem
 
 ### 4.º ESO: uso puntual
 
-En el bloque E aparecen «El trabajo y la energía mecánica. Potencia» y «La energía en nuestro mundo: estimación de la energía consumida en la vida cotidiana mediante la búsqueda de información contrastada, la experimentación y el razonamiento científico». La simulación da la potencia de cada receptor (P = V · I) y sirve para estimar la energía consumida con E = P · t. Por ejemplo, la bombilla del modo «Ley de Ohm» con 6 V y 20 Ω consume 1,80 W; en una hora son 1,80 × 3600 = 6480 J. Con tres bombillas iguales de 20 Ω a 6 V, en paralelo cada una consume 1,80 W y en serie solo 0,20 W: nueve veces menos, por eso en serie brillan mucho menos. No trata la energía en kWh ni el coste de la factura.
+En el bloque E aparecen «El trabajo y la energía mecánica. Potencia» y «La energía en nuestro mundo: estimación de la energía consumida en la vida cotidiana mediante la búsqueda de información contrastada, la experimentación y el razonamiento científico». La simulación da la potencia de cada receptor (P = V · I) y sirve para estimar la energía consumida con E = P · t. Por ejemplo, la bombilla del modo «Ley de Ohm» con 6 V y 20 Ω consume 1,80 W; en una hora son 1,80 · 3600 = 6480 J. Con tres bombillas iguales de 20 Ω a 6 V, en paralelo cada una consume 1,80 W y en serie solo 0,20 W: nueve veces menos, por eso en serie brillan mucho menos. No trata la energía en kWh ni el coste de la factura.
 
 ## Concepciones alternativas que ayuda a corregir
 
