@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Circuitos Eléctricos — Simulación Interactiva</title>
+    <title>Circuitos eléctricos — Simulación interactiva</title>
+    <!-- Página pública de esta simulación: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
+    <meta name="description" content="Un tablero con una fuente de alimentación, bombillas, amperímetros, un voltímetro y un interruptor: la ley de Ohm y los circuitos en serie y en paralelo, con los electrones dentro de los cables, gráficas y retos.">
+    <link rel="canonical" id="canonical" href="https://simulaciencia.es/simulaciones/circuitos/">
+    <script>(function(){var d={"en":"en/simulations/","ca":"ca/simulacions/","eu":"eu/simulazioak/","gl":"gl/simulacions/"}[new URLSearchParams(location.search).get('lang')];if(d)document.getElementById('canonical').href='https://simulaciencia.es/'+d+'circuitos/';})();</script>
     <script src="js/i18n-en.js"></script>
     <script src="js/i18n-ca.js"></script>
     <script src="js/i18n-eu.js"></script>
@@ -11,280 +15,40 @@
     <script src="js/i18n.js"></script>
     <script src="js/vendor/p5.min.js"></script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/estilo-juego.css">
+    <link rel="stylesheet" href="css/escena-comun.css">
+    <link rel="stylesheet" href="css/escena.css">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <script src="js/estadisticas.js" data-sim="sim-circuitos"></script>
+    <!-- Sello simulaciencia.es: en escritorio, js/escena.js lo gira en vertical en el margen izquierdo de la escena; en móvil queda abajo -->
+    <script src="js/sello.js" data-contenedor="main.simulation-panel" data-esquina="bl"></script>
 </head>
-<body class="mode-ohm">
-    <div class="app-container">
+<body class="modo-ohm">
+    <!-- Tema guardado, antes de pintar: Pizarra (oscuro) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->
+    <script>(function(){var t=null;try{t=localStorage.getItem('sim-circuitos-tema');}catch(e){}var q={simulaciencia:'marca',marca:'marca',claro:'light',contraste:'contrast',oscuro:'dark'}[new URLSearchParams(location.search).get('tema')];if(q)t=q;var c=document.body.classList;if(t==='marca')c.add('theme-light','theme-marca');else if(t==='light'||t==='contrast')c.add('theme-'+t);})();</script>
 
-        <!-- ── PANEL DE CONTROL ──────────────────────────────────── -->
-        <aside class="control-panel">
-
-            <header>
-                <div class="header-top">
-                    <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <!-- Marco -->
-                        <rect x="3" y="5" width="36" height="32" rx="3.5" stroke="#585858" stroke-width="1.8" fill="#0d0d0d"/>
-                        <!-- Cables -->
-                        <path d="M10 17 V11 H32 V31 H10 V24" stroke="#9aa8b8" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
-                        <!-- Pila -->
-                        <line x1="6" y1="17" x2="14" y2="17" stroke="#e0e8f0" stroke-width="1.8" stroke-linecap="round"/>
-                        <line x1="8" y1="21" x2="12" y2="21" stroke="#e0e8f0" stroke-width="3" stroke-linecap="round"/>
-                        <!-- Bombilla encendida -->
-                        <circle cx="32" cy="21" r="5" fill="#facc15" stroke="#fff3b0" stroke-width="1"/>
-                        <!-- Electrones -->
-                        <circle cx="20" cy="11" r="1.6" fill="#38bdf8"/>
-                        <circle cx="21" cy="31" r="1.6" fill="#38bdf8"/>
-                    </svg>
-                    <h1>Circuitos Eléctricos</h1>
-                </div>
-                <p class="subtitle">Ley de Ohm, Serie y Paralelo</p>
-                <details class="header-details">
-                    <summary>Descripción y reglas rápidas</summary>
-                    <div class="header-details-body">
-                        <p class="section-note" data-i18n="nota-descripcion">
-                            Monta un circuito con una pila, un interruptor y bombillas o resistencias.
-                            Mide la tensión y la intensidad, comprueba la ley de Ohm y compara qué
-                            ocurre al conectar los receptores en serie o en paralelo.
-                        </p>
-                        <div class="quick-rule">
-                            <span class="qr-ohm" data-i18n="regla-ohm">Ley de Ohm → V = I · R</span>
-                            <span class="qr-serie" data-i18n="regla-serie">Serie → misma I; V = V<sub>1</sub> + V<sub>2</sub> + …</span>
-                            <span class="qr-par" data-i18n="regla-paralelo">Paralelo → misma V; I = I<sub>1</sub> + I<sub>2</sub> + …</span>
-                        </div>
-                    </div>
-                </details>
-            </header>
-
-            <hr class="divider">
-
-            <!-- SELECTOR DE MODO -->
-            <div class="mode-switch" role="tablist">
-                <button id="mode-ohm" type="button" class="mode-btn active">
-                    Ley de Ohm
-                    <span class="mode-sub">un receptor</span>
-                </button>
-                <button id="mode-serie" type="button" class="mode-btn">
-                    Serie
-                    <span class="mode-sub">un camino</span>
-                </button>
-                <button id="mode-paralelo" type="button" class="mode-btn">
-                    Paralelo
-                    <span class="mode-sub">en ramas</span>
-                </button>
-            </div>
-
-            <!-- PILA E INTERRUPTOR -->
-            <section class="control-group">
-                <h2>Generador</h2>
-
-                <div class="input-wrapper">
-                    <div class="label-container">
-                        <label for="slider-v">Tensión de la pila</label>
-                        <span id="val-v" class="value-badge">6,0 V</span>
-                    </div>
-                    <input type="range" id="slider-v" min="0" max="12" value="6" step="0.5">
-                    <div class="slider-bounds"><span>0 V</span><span>12 V</span></div>
-                </div>
-
-                <label class="switch-row" for="switch-toggle">
-                    <span>Interruptor <span id="switch-state" class="label-hint">(cerrado)</span></span>
-                    <span class="switch">
-                        <input type="checkbox" id="switch-toggle" checked>
-                        <span class="switch-track"></span>
-                    </span>
-                </label>
-            </section>
-
-            <hr class="divider">
-
-            <!-- RECEPTORES -->
-            <section class="control-group">
-                <h2>Receptores</h2>
-
-                <div class="input-wrapper">
-                    <label for="receptor-type">Tipo de receptor</label>
-                    <select id="receptor-type" class="custom-select">
-                        <option value="bombilla" selected>Bombillas</option>
-                        <option value="resistencia">Resistencias</option>
-                    </select>
-                </div>
-
-                <!-- Ley de Ohm: un solo receptor -->
-                <div class="input-wrapper only-ohm">
-                    <div class="label-container">
-                        <label for="slider-r">Resistencia (R)</label>
-                        <span id="val-r" class="value-badge">20 Ω</span>
-                    </div>
-                    <input type="range" id="slider-r" min="5" max="100" value="20" step="5">
-                    <div class="slider-bounds"><span>5 Ω</span><span>100 Ω</span></div>
-                </div>
-
-                <!-- Serie y paralelo: dos o tres receptores -->
-                <div class="input-wrapper only-assoc">
-                    <span class="label-container"><label id="lbl-count">Número de receptores</label></span>
-                    <div class="seg-group" role="group" aria-labelledby="lbl-count">
-                        <button type="button" class="seg-btn count-btn" data-count="2">2</button>
-                        <button type="button" class="seg-btn count-btn active" data-count="3">3</button>
-                    </div>
-                </div>
-
-                <div class="input-wrapper only-assoc">
-                    <div class="label-container">
-                        <label for="slider-r1">Resistencia R<sub>1</sub></label>
-                        <span id="val-r1" class="value-badge">10 Ω</span>
-                    </div>
-                    <input type="range" id="slider-r1" min="5" max="100" value="10" step="5">
-                </div>
-
-                <div class="input-wrapper only-assoc">
-                    <div class="label-container">
-                        <label for="slider-r2">Resistencia R<sub>2</sub></label>
-                        <span id="val-r2" class="value-badge">20 Ω</span>
-                    </div>
-                    <input type="range" id="slider-r2" min="5" max="100" value="20" step="5">
-                </div>
-
-                <div id="wrap-r3" class="input-wrapper only-assoc">
-                    <div class="label-container">
-                        <label for="slider-r3">Resistencia R<sub>3</sub></label>
-                        <span id="val-r3" class="value-badge">30 Ω</span>
-                    </div>
-                    <input type="range" id="slider-r3" min="5" max="100" value="30" step="5">
-                    <div class="slider-bounds"><span>5 Ω</span><span>100 Ω</span></div>
-                </div>
-
-                <div class="input-wrapper only-assoc">
-                    <span class="label-container"><label id="lbl-present">Receptores conectados</label></span>
-                    <div class="seg-group seg-3" role="group" aria-labelledby="lbl-present">
-                        <button type="button" class="seg-btn present-btn" data-index="0" aria-pressed="true">R₁</button>
-                        <button type="button" class="seg-btn present-btn" data-index="1" aria-pressed="true">R₂</button>
-                        <button type="button" class="seg-btn present-btn" data-index="2" aria-pressed="true">R₃</button>
-                    </div>
-                </div>
-                <p class="field-hint only-assoc" data-i18n="ayuda-quitar">Pulsa un receptor (aquí o en el circuito) para quitarlo y volver a ponerlo. También puedes pulsar el interruptor del circuito.</p>
-
-                <!-- Ley de Ohm: tabla de medidas -->
-                <div class="btn-row only-ohm">
-                    <button id="btn-record" type="button" class="ctrl-btn primary">＋ Anotar medida</button>
-                    <button id="btn-clear" type="button" class="ctrl-btn">Borrar medidas</button>
-                </div>
-                <p class="field-hint only-ohm" data-i18n="ayuda-anotar">Cambia la tensión de la pila y anota cada medida: los puntos de la gráfica I–V quedan en una recta que pasa por el origen. También puedes pulsar el interruptor del circuito.</p>
-            </section>
-
-            <hr class="divider">
-
-            <!-- MEDIDAS (plegable) -->
-            <details class="custom-details" open>
-                <summary>Medidas del circuito</summary>
-                <div class="details-content metrics-content">
-
-                    <div class="metrics-grid">
-                        <div class="card card-data">
-                            <h3><span class="dot c-v"></span>Tensión</h3>
-                            <div class="metric">
-                                <span id="metric-v" class="c-v">6,0</span>
-                                <small>V</small>
-                            </div>
-                        </div>
-                        <div class="card card-data">
-                            <h3><span class="dot c-i"></span><span class="only-ohm">Intensidad</span><span class="only-assoc">I total</span></h3>
-                            <div class="metric">
-                                <span id="metric-i" class="c-i">0,300</span>
-                                <small>A</small>
-                            </div>
-                        </div>
-                        <div class="card card-data">
-                            <h3><span class="dot c-r"></span><span class="only-ohm">Resistencia</span><span class="only-assoc">R equivalente</span></h3>
-                            <div class="metric">
-                                <span id="metric-r" class="c-r">20</span>
-                                <small>Ω</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="card card-estado">
-                        <p class="table-title">Receptores</p>
-                        <table class="data-table">
-                            <thead>
-                                <tr><th>Receptor</th><th>R (Ω)</th><th>V (V)</th><th>I (A)</th><th>P (W)</th></tr>
-                            </thead>
-                            <tbody id="elem-table"></tbody>
-                        </table>
-                        <p id="circuit-note" class="table-note">—</p>
-                    </div>
-
-                    <div class="card card-estado only-ohm">
-                        <p class="table-title">Tabla de medidas</p>
-                        <table class="data-table">
-                            <thead>
-                                <tr><th>N.º</th><th>R (Ω)</th><th>V (V)</th><th>I (A)</th><th>V / I (Ω)</th></tr>
-                            </thead>
-                            <tbody id="meas-table"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </details>
-
-            <!-- FÓRMULAS -->
-            <details class="custom-details">
-                <summary>Fórmulas esenciales</summary>
-                <div class="details-content">
-                    <div class="card edu-card">
-                        <div class="formula-list">
-                            <div class="formula">
-                                <span class="formula-name">Intensidad:</span>
-                                <span class="formula-eq">I = q / t</span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Ley de Ohm:</span>
-                                <span class="formula-eq">V = I · R</span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Despejando:</span>
-                                <span class="formula-eq">I = V / R ; R = V / I</span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Potencia:</span>
-                                <span class="formula-eq">P = V · I</span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Serie:</span>
-                                <span class="formula-eq">R<sub>eq</sub> = R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub></span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Serie:</span>
-                                <span class="formula-eq">V = V<sub>1</sub> + V<sub>2</sub> + V<sub>3</sub></span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Paralelo:</span>
-                                <span class="formula-eq">1/R<sub>eq</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + 1/R<sub>3</sub></span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Paralelo:</span>
-                                <span class="formula-eq">I = I<sub>1</sub> + I<sub>2</sub> + I<sub>3</sub></span>
-                            </div>
-                            <div class="formula">
-                                <span class="formula-name">Unidades:</span>
-                                <span class="formula-eq" data-i18n="formula-unidades">V en voltios, I en amperios, R en ohmios (Ω), P en vatios (W)</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </details>
-
-        </aside>
-
-        <!-- ── PANEL DE SIMULACIÓN ───────────────────────────────── -->
-        <main class="simulation-panel">
-            <button id="electron-toggle" type="button" class="canvas-toggle-btn"
-                    aria-pressed="true"
-                    title="Mostrar / ocultar los electrones">
-                Electrones
-            </button>
-
-            <!-- Botón de tema -->
-            <button id="theme-btn" class="theme-btn" title="Cambiar tema" aria-label="Cambiar tema" aria-expanded="false">
+    <!-- ── CABECERA COMÚN ─────────────────────────────────────── -->
+    <header class="barra-sup">
+        <div class="marca-sim">
+            <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs><radialGradient id="logo-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>
+                <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="11" fill="#1f5d8c" stroke="#071a2b" stroke-width="2.4"/>
+                <path d="M9 16V10H31V31H9V25" fill="none" stroke="#f0b07c" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M5 17h8M7 23h4" stroke="#eef7ff" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="31" cy="20" r="9" fill="url(#logo-halo)"/>
+                <circle cx="31" cy="20" r="5.5" fill="#fff3b8" stroke="#071a2b" stroke-width="1.5"/>
+            </svg>
+            <h1>Circuitos eléctricos</h1>
+        </div>
+        <div class="carril modos" role="tablist" aria-label="Modo">
+            <button type="button" class="carril-btn" data-modo="ohm" role="tab" aria-selected="true">Ley de Ohm</button>
+            <button type="button" class="carril-btn" data-modo="serie" role="tab" aria-selected="false">Serie</button>
+            <button type="button" class="carril-btn" data-modo="paralelo" role="tab" aria-selected="false">Paralelo</button>
+        </div>
+        <div class="botones-sup">
+            <button id="btn-ayuda" type="button" class="boton-suelto boton-redondo" aria-expanded="false" aria-controls="panel-ayuda" title="¿Qué se ve?" aria-label="¿Qué se ve?">?</button>
+            <button id="btn-retos" type="button" class="boton-suelto boton-retos" aria-expanded="false" aria-controls="panel-retos"><span aria-hidden="true">★</span> <span class="btn-retos-txt">Retos</span></button>
+            <button id="theme-btn" class="theme-btn" title="Ajustes" aria-label="Ajustes" aria-expanded="false">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58
                     c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96
@@ -302,24 +66,168 @@
             <div id="theme-panel" class="theme-panel" aria-hidden="true">
                 <p class="theme-panel-title">Tema visual</p>
                 <div class="theme-options">
-                    <button class="theme-opt active" data-theme="dark">
-                        <span class="theme-swatch dark-swatch"></span>Oscuro
-                    </button>
-                    <button class="theme-opt" data-theme="light">
-                        <span class="theme-swatch light-swatch"></span>Claro
-                    </button>
-                    <button class="theme-opt" data-theme="contrast">
-                        <span class="theme-swatch contrast-swatch"></span>Alto contraste
-                    </button>
+                    <button class="theme-opt" data-theme="marca"><span class="theme-swatch marca-swatch"></span>SimulaCiencia</button>
+                    <button class="theme-opt active" data-theme="dark"><span class="theme-swatch dark-swatch"></span>Oscuro</button>
+                    <button class="theme-opt" data-theme="light"><span class="theme-swatch light-swatch"></span>Claro</button>
+                    <button class="theme-opt" data-theme="contrast"><span class="theme-swatch contrast-swatch"></span>Alto contraste</button>
                 </div>
             </div>
+            <button id="btn-pantalla" type="button" class="boton-suelto boton-redondo" aria-pressed="false" title="Pantalla completa" aria-label="Pantalla completa"><span aria-hidden="true">⛶</span></button>
+        </div>
+    </header>
 
-            <div id="canvas-container"></div>
-        </main>
-
+    <!-- ── FILA DE CONTEXTO: receptor · vista · frase · enlace y reiniciar ── -->
+    <div class="barra-sus">
+        <div class="acciones-movil solo-movil-b">
+            <button type="button" class="boton-suelto boton-redondo" data-reenvia="btn-ayuda" aria-label="¿Qué se ve?">?</button>
+            <button type="button" class="boton-suelto boton-redondo boton-retos" data-reenvia="btn-retos" aria-label="Retos"><span aria-hidden="true">★</span></button>
+        </div>
+        <span class="barra-sus-label" id="lbl-receptor">Receptor</span>
+        <div class="carril receptores" role="radiogroup" aria-labelledby="lbl-receptor">
+            <button type="button" class="carril-btn active" data-receptor="bombilla" role="radio" aria-checked="true">Bombillas</button>
+            <button type="button" class="carril-btn" data-receptor="resistencia" role="radio" aria-checked="false"><span class="solo-ancho">Resistencias</span><span class="solo-movil">Resist.</span></button>
+        </div>
+        <span class="barra-sus-label" id="lbl-vista">Vista</span>
+        <div class="carril vistas" role="radiogroup" aria-labelledby="lbl-vista">
+            <button type="button" class="carril-btn active" data-vista="montaje" role="radio" aria-checked="true" title="El tablero con los aparatos de verdad">Montaje</button>
+            <button type="button" class="carril-btn" data-vista="esquema" role="radio" aria-checked="false" title="El mismo circuito con los símbolos del libro">Esquema</button>
+        </div>
+        <p id="frase" class="sus-info"></p>
+        <div class="acciones-sim">
+            <button id="btn-enlace" type="button" class="boton-suelto" aria-expanded="false" aria-controls="panel-enlace" title="Copia un enlace que abre la simulación tal como está ahora"><span aria-hidden="true">🔗</span><span class="solo-ancho"> Enlace para clase</span><span class="sr-only solo-movil">Enlace para clase</span></button>
+            <button id="btn-reiniciar" type="button" class="boton-suelto" aria-keyshortcuts="R" title="Volver al principio (tecla R)" aria-label="Reiniciar"><span aria-hidden="true">↺</span><span class="solo-ancho"> Reiniciar</span></button>
+        </div>
     </div>
-    <script src="js/circuit.js"></script>
+
+
+    <div class="app-container">
+        <main class="simulation-panel">
+            <div id="escena" class="escena">
+                <div id="canvas-container"></div>
+                <!-- Bombillas, resistencias e interruptor: se pulsan sobre el lienzo (y con el teclado) -->
+                <div id="zonas" class="zonas" role="group" aria-label="Aparatos del tablero"></div>
+                <!-- Mandos, en la franja de abajo de la tarjeta de la escena -->
+                <div id="mandos" class="mandos-lienzo mandos-cine">
+                    <div class="fila-sls">
+                        <div class="fila-sl sl-tension">
+                            <div class="fila-slider"><label for="sl-v"><span class="solo-ohm-i">Tensión de la fuente</span><span class="solo-varios-i">Tensión</span></label><span class="valor-slider mag-V" id="val-v">6,0 V</span></div>
+                            <input type="range" id="sl-v" min="0" max="12" value="6" step="0.5">
+                            <div class="slider-bounds"><span>0 V</span><span>12 V</span></div>
+                        </div>
+                        <div class="fila-sl solo-ohm">
+                            <div class="fila-slider"><label for="sl-r">Resistencia R</label><span class="valor-slider mag-R" id="val-r">20 Ω</span></div>
+                            <input type="range" id="sl-r" min="5" max="100" value="20" step="5">
+                            <div class="slider-bounds"><span>5 Ω</span><span>100 Ω</span></div>
+                        </div>
+                        <div class="fila-sl solo-varios">
+                            <div class="fila-slider"><label for="sl-r1">R₁</label><span class="valor-slider mag-R" id="val-r1">10 Ω</span></div>
+                            <input type="range" id="sl-r1" min="5" max="100" value="10" step="5">
+                            <div class="slider-bounds"><span>5 Ω</span><span>100 Ω</span></div>
+                        </div>
+                        <div class="fila-sl solo-varios">
+                            <div class="fila-slider"><label for="sl-r2">R₂</label><span class="valor-slider mag-R" id="val-r2">20 Ω</span></div>
+                            <input type="range" id="sl-r2" min="5" max="100" value="20" step="5">
+                            <div class="slider-bounds"><span>5 Ω</span><span>100 Ω</span></div>
+                        </div>
+                        <div class="fila-sl solo-varios sl-r3">
+                            <div class="fila-slider"><label for="sl-r3">R₃</label><span class="valor-slider mag-R" id="val-r3">30 Ω</span></div>
+                            <input type="range" id="sl-r3" min="5" max="100" value="30" step="5">
+                            <div class="slider-bounds"><span>5 Ω</span><span>100 Ω</span></div>
+                        </div>
+                    </div>
+                    <div class="fila-uno">
+                        <span class="lbl-mando solo-varios" id="lbl-n">Receptores</span>
+                        <div class="carril receptores-n solo-varios" role="radiogroup" aria-labelledby="lbl-n">
+                            <button type="button" class="carril-btn" data-n="2" role="radio" aria-checked="false">2</button>
+                            <button type="button" class="carril-btn active" data-n="3" role="radio" aria-checked="true">3</button>
+                        </div>
+                        <span class="lbl-mando solo-varios solo-ancho-b" id="lbl-con">Conectados</span>
+                        <div class="toggles-r solo-varios" role="group" aria-labelledby="lbl-con">
+                            <button type="button" class="boton-suelto toggle-r" data-quitar="0" aria-pressed="true" aria-keyshortcuts="1">R₁</button>
+                            <button type="button" class="boton-suelto toggle-r" data-quitar="1" aria-pressed="true" aria-keyshortcuts="2">R₂</button>
+                            <button type="button" class="boton-suelto toggle-r" data-quitar="2" aria-pressed="true" aria-keyshortcuts="3">R₃</button>
+                        </div>
+                        <button type="button" id="btn-int" class="boton-suelto boton-int" aria-pressed="false" aria-keyshortcuts="Space"><span class="ico-int" aria-hidden="true">◯</span> <span class="txt-int">Abrir interruptor</span></button>
+                        <button type="button" id="btn-anotar" class="boton-suelto boton-prim solo-ohm" aria-keyshortcuts="Enter"><span aria-hidden="true">＋</span> Anotar medida</button>
+                        <button type="button" id="btn-borrar-med" class="boton-suelto solo-ohm">Borrar medidas</button>
+                        <button type="button" id="sw-elec" class="interruptor" role="switch" aria-checked="true"><span class="pista-sw" aria-hidden="true"></span>Electrones</button>
+                    </div>
+                    <p class="nota-mando solo-varios solo-movil-b">También: toca una bombilla para quitarla o el interruptor.</p>
+                </div>
+                <!-- Gráfica · Tabla, en la cabecera de la tarjeta de la gráfica -->
+                <div id="carril-g" class="carril carril-escena carril-g" role="radiogroup" aria-label="Ver los datos como">
+                    <button type="button" class="carril-btn active" data-verg="grafica" role="radio" aria-checked="true">Gráfica</button>
+                    <button type="button" class="carril-btn" data-verg="tabla" role="radio" aria-checked="false">Tabla</button>
+                </div>
+                <!-- Ampliar cada gráfica sobre la escena (y ✕ para volver; también Esc) -->
+                <button type="button" id="zoom-g1" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la primera gráfica" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-g2" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la segunda gráfica" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-cerrar" class="boton-zoom boton-zoom-cerrar" aria-label="Volver a la escena" title="Volver a la escena (Esc)" hidden>✕</button>
+            </div>
+            <div id="anuncio" class="sr-only" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <!-- ── ENLACE PARA CLASE ── -->
+    <div id="panel-enlace" class="panel-flotante panel-enlace" hidden>
+        <div class="panel-cab"><h2 id="enlace-titulo">Enlace para clase</h2><button type="button" class="boton-cerrar" data-cerrar="panel-enlace" aria-label="Cerrar">✕</button></div>
+        <label class="sr-only" for="enlace-url">Enlace</label>
+        <input type="text" id="enlace-url" class="enlace-url" readonly>
+        <p id="enlace-nota" class="nota"></p>
+        <div class="retos-botones"><button type="button" id="btn-copiar-enlace" class="boton-suelto">Copiar otra vez</button></div>
+    </div>
+
+    <!-- ── AYUDA ── -->
+    <div id="panel-ayuda" class="panel-flotante panel-ayuda" hidden>
+        <div class="panel-cab"><h2>¿Qué se ve?</h2><button type="button" class="boton-cerrar" data-cerrar="panel-ayuda" aria-label="Cerrar">✕</button></div>
+        <p class="solo-ohm" data-i18n="intro-ohm">Una fuente de alimentación, una bombilla (o una resistencia) y un interruptor. El <strong>amperímetro</strong> va en serie y mide la intensidad; el <strong>voltímetro</strong> se conecta a los dos lados de la bombilla y mide su tensión. Anota medidas con distintas tensiones: los puntos forman una recta.</p>
+        <p class="solo-serie" data-i18n="intro-serie">Los receptores, uno detrás de otro: hay <strong>un solo camino</strong>. Por todos pasa la misma intensidad (A₁ y A₂ marcan lo mismo) y sus tensiones suman la de la fuente. Toca una bombilla para quitarla.</p>
+        <p class="solo-paralelo" data-i18n="intro-paralelo">Cada receptor en su propia rama, conectada directamente a la fuente: todos tienen <strong>la misma tensión</strong> y las intensidades de las ramas se suman en los nudos. Toca una bombilla para quitarla.</p>
+        <div class="card">
+            <div class="formula"><span class="formula-name">V = I · R</span><span data-i18n="qr-ohm">ley de Ohm; también I = V / R y R = V / I</span></div>
+            <div class="formula"><span class="formula-name">P = V · I</span><span data-i18n="qr-p">potencia: la energía que recibe el receptor cada segundo</span></div>
+            <div class="formula"><span class="formula-name">serie</span><span data-i18n="qr-serie">R = R₁ + R₂ + R₃ · la misma I en todas · V = V₁ + V₂ + V₃</span></div>
+            <div class="formula"><span class="formula-name">paralelo</span><span data-i18n="qr-par">1 / R = 1 / R₁ + 1 / R₂ + 1 / R₃ · la misma V en todas · I = I₁ + I₂ + I₃</span></div>
+            <div class="formula"><span class="formula-name">V · A · Ω · W</span><span data-i18n="qr-u">voltio (tensión), amperio (intensidad), ohmio (resistencia) y vatio (potencia)</span></div>
+        </div>
+        <h3 class="ayuda-sub">Ideas que suelen confundir</h3>
+        <ul class="key-ideas">
+            <li data-i18n="idea-gasta">«La corriente se gasta en la bombilla.» No: por los dos cables de una bombilla pasa <strong>la misma intensidad</strong> (A₁ y A₂ marcan lo mismo). Lo que la bombilla recibe es <strong>energía</strong>.</li>
+            <li data-i18n="idea-salen">«Los electrones salen de la fuente y tardan en llegar.» Ya estaban en todo el cable: al cerrar, <strong>empiezan a moverse todos a la vez</strong>, muy despacio (unas centésimas de milímetro por segundo).</li>
+            <li data-i18n="idea-cargado">«El cable está cargado.» El cobre tiene tantas cargas positivas (los iones) como negativas (los electrones libres): es neutro. Los electrones solo se ponen en marcha.</li>
+            <li data-i18n="idea-sentido">«La corriente va en el sentido de los electrones.» Por convenio, el <strong>sentido de la corriente</strong> (flechas naranjas) va de + a −, al revés que los electrones.</li>
+            <li data-i18n="idea-colores">Los cables rojo y negro solo son un convenio para no equivocarse de borna: por dentro son iguales.</li>
+            <li data-i18n="idea-fuente">La fuente de alimentación hace de pila: da una tensión fija que se elige con el mando (aquí, sin resistencia interna).</li>
+            <li data-i18n="idea-bombilla">«Bombilla ideal»: aquí su resistencia no cambia. En una bombilla de verdad el filamento caliente tiene más resistencia que el frío.</li>
+        </ul>
+        <p class="nota">Teclado: barra espaciadora (abrir o cerrar el interruptor), <kbd>Intro</kbd> (anotar una medida), <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> (quitar o poner un receptor), <kbd>R</kbd> (reiniciar) y <kbd>Esc</kbd> (cerrar).</p>
+    </div>
+
+    <!-- ── RETOS (ocultos por defecto) ──────────────────── -->
+    <aside id="panel-retos" class="panel-retos" hidden aria-labelledby="titulo-retos">
+        <div class="panel-cab"><h2 id="titulo-retos">Retos <small id="retos-modo" class="retos-modo"></small></h2><button type="button" class="boton-cerrar" data-cerrar="panel-retos" aria-label="Cerrar">✕</button></div>
+        <ol id="lista-retos" class="lista-retos"></ol>
+        <p class="nota">Se guardan en este navegador, sin enviar nada a ningún sitio.</p>
+        <div class="retos-botones">
+            <button type="button" id="btn-borrar" class="boton-suelto boton-peligro">↺ Borrar lo conseguido</button>
+        </div>
+        <div id="confirmar-borrar" class="confirmar" hidden>
+            <p>¿Borrar los retos conseguidos en este navegador?</p>
+            <div class="retos-botones">
+                <button type="button" id="btn-borrar-si" class="boton-suelto boton-peligro">Sí, borrar</button>
+                <button type="button" id="btn-borrar-no" class="boton-suelto">Cancelar</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="js/escena-comun.js"></script>
+    <script src="js/arranque-comun.js"></script>
+    <script src="js/dibujo-comun.js"></script>
     <script src="js/parametros.js"></script>
-    <script src="js/sketch.js"></script>
+    <script src="js/retos-comun.js"></script>
+    <script src="js/fisica.js"></script>
+    <script src="js/retos.js"></script>
+    <script src="js/dibujo.js"></script>
+    <script src="js/escena.js"></script>
 </body>
 </html>
