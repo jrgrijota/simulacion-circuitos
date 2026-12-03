@@ -905,8 +905,9 @@ function comprobarRetos() {
 }
 
 // ═════════ ENLACE PARA CLASE ═════════
-function urlClase() {
-    const p = new URLSearchParams(), c = S.c, num = (v) => String(+(+v).toFixed(2));
+// Los mismos nombres que lee aplicarParametrosUrl; la ruta y el panel los pone js/escena-comun.js (apartado 11).
+function parametrosClase(p) {
+    const c = S.c, num = (v) => String(+(+v).toFixed(2));
     p.set('modo', c.modo);
     p.set('voltaje', num(c.V));
     if (!c.cerrado) p.set('interruptor', 'abierto');
@@ -920,27 +921,16 @@ function urlClase() {
     }
     if (S.vista === 'esquema') p.set('vista', 'esquema');
     if (!S.electrones) p.set('electrones', '0');
-    return 'https://simulaciencia.es/simulaciones/circuitos/?' + p.toString();
 }
-function notaEnlace() {
+function notaClase(partes) {
     const c = S.c, modo = i18n.t({ ohm: 'Ley de Ohm', serie: 'Serie', paralelo: 'Paralelo' }[c.modo]);
-    const partes = [i18n.t('abrirá «{m}» con {v} V', { m: modo, v: fx(c.V, 1) })];
+    partes.push(i18n.t('«{m}» con {v} V', { m: modo, v: fx(c.V, 1) }));
     if (c.modo === 'ohm') partes.push(i18n.t('R = {r} Ω', { r: c.R }));
     else partes.push(c.Rs.slice(0, c.n).map((r, i) => 'R' + SUB[i] + ' = ' + r + ' Ω').join(', '));
     const q = c.pres.slice(0, c.n).map((x, i) => x || c.modo === 'ohm' ? null : 'R' + SUB[i]).filter(Boolean);
     if (q.length) partes.push(i18n.t('sin {r}', { r: q.join(i18n.t(' y ')) }));
     if (!c.cerrado) partes.push(i18n.t('con el interruptor abierto'));
     if (S.vista === 'esquema') partes.push(i18n.t('en la vista de esquema'));
-    return i18n.t('Pégalo en el aula virtual o en la ficha: {p}.', { p: partes.join(', ') });
-}
-function abrirEnlace() {
-    const url = urlClase();
-    $('enlace-url').value = url;
-    $('enlace-nota').textContent = notaEnlace();
-    const marcarCopiado = (ok) => { $('enlace-titulo').textContent = ok ? '✓ ' + i18n.t('Enlace copiado: abre la simulación tal como está ahora') : i18n.t('Enlace para clase: abre la simulación tal como está ahora'); };
-    marcarCopiado(false);
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => marcarCopiado(true), () => marcarCopiado(false)); } catch (e) { /* nada */ }
-    anunciar({ tag: 'enlace-' + Date.now(), txt: i18n.t('Enlace para clase preparado.') });
 }
 
 // ═════════ BUCLE ═════════
@@ -1061,9 +1051,7 @@ function iniciarEventos(cv) {
     ['g1', 'g2'].forEach(kk => $('zoom-' + kk).addEventListener('click', () => ampliar(kk)));
     $('zoom-cerrar').addEventListener('click', () => { if (S.zoom) ampliar(S.zoom); });
     iniciarPopover('btn-ayuda', 'panel-ayuda');
-    iniciarPopover('btn-enlace', 'panel-enlace');
-    $('btn-enlace').addEventListener('click', () => { if (!$('panel-enlace').hidden) abrirEnlace(); });
-    $('btn-copiar-enlace').addEventListener('click', () => { $('enlace-url').select(); try { navigator.clipboard.writeText($('enlace-url').value); } catch (e) { /* nada */ } $('enlace-titulo').textContent = '✓ ' + i18n.t('Enlace copiado: abre la simulación tal como está ahora'); });
+    iniciarEnlaceClase({ ruta: 'circuitos', parametros: parametrosClase, nota: notaClase });
     document.querySelectorAll('[data-reenvia]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); $(b.dataset.reenvia).click(); }));
     // teclado: espacio (interruptor), Intro (anotar medida), 1 2 3 (quitar o poner), R (reiniciar), Esc (gráfica ampliada)
     document.addEventListener('keydown', (e) => {
