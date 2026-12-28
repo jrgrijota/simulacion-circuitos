@@ -1,6 +1,11 @@
 // Traduccions al català de la interfície: «texto en español» → «text en català».
 // Les fa servir js/i18n.js quan la pàgina s'obre amb ?lang=ca.
 window.I18N_CA = {
+  // Pestañas del móvil girado
+  "Modelo": "Model",
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
     // ── Capçalera ──
     'Circuitos Eléctricos — Simulación Interactiva': 'Circuits Elèctrics — Simulació Interactiva',
     'Circuitos Eléctricos': 'Circuits Elèctrics',

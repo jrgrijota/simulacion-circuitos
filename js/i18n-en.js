@@ -1,6 +1,11 @@
 // Traducciones al inglés (británico) de la interfaz: «texto en español» → «texto en inglés».
 // Las usa js/i18n.js cuando la página se abre con ?lang=en.
 window.I18N_EN = {
+  // Pestañas del móvil girado
+  "Modelo": "Model",
+  "Experimento": "Experiment",
+  "Explicación": "Explanation",
+  "Qué se ve": "What you see",
     // ── Cabecera ──
     'Circuitos Eléctricos — Simulación Interactiva': 'Electric Circuits — Interactive Simulation',
     'Circuitos Eléctricos': 'Electric Circuits',

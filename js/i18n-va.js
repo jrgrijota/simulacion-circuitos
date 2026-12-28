@@ -1,6 +1,11 @@
 // Traducció de la interfície al valencià, norma de l’AVL (s’usa amb ?lang=va). Vegeu js/i18n.js.
 // Partix del català (i18n-ca.js) adaptat al valencià; per a afegir textos, editeu este fitxer directament.
 window.I18N_VA = {
+  // Pestañas del móvil girado
+  "Modelo": "Model",
+  "Experimento": "Experiment",
+  "Explicación": "Explicació",
+  "Qué se ve": "Què es veu",
   "Circuitos Eléctricos — Simulación Interactiva": "Circuits Elèctrics — Simulació Interactiva",
   "Circuitos Eléctricos": "Circuits Elèctrics",
   "Ley de Ohm, Serie y Paralelo": "Llei d'Ohm, Sèrie i Paral·lel",

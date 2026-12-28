@@ -1,6 +1,11 @@
 // Tradução da interface para o português do Brasil (usa-se com ?lang=pt). Veja js/i18n.js.
 // Para acrescentar textos, edite este arquivo diretamente: a chave é o texto em espanhol.
 window.I18N_PT = {
+  // Pestañas del móvil girado
+  "Modelo": "Modelo",
+  "Experimento": "Experimento",
+  "Explicación": "Explicação",
+  "Qué se ve": "O que se vê",
   "Circuitos Eléctricos — Simulación Interactiva": "Circuitos Elétricos — Simulação Interativa",
   "Circuitos Eléctricos": "Circuitos Elétricos",
   "Ley de Ohm, Serie y Paralelo": "Lei de Ohm, Série e Paralelo",
