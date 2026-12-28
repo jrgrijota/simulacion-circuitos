@@ -515,7 +515,8 @@ function pintarPanel(st) {
         forma(R(-tw / 2, -th / 2, tw, th, th / 2), { f: st.col, s: INK, sw: 2.5 });
         TL(0, fsT * 0.36, st.tag, { fs: fsT, w: 700, a: 'middle', c: INK, ls: 0.6 });
     });
-    if (st.tag2) T(px + tw + (m ? 12 : 14), y + (m ? 38 : 42), st.tag2, { fs: caber(st.tag2, iw - tw - 14, { fs: m ? 13 : 14, w: 600, sys: true }), w: 600, c: THEME.mut, sys: true });
+    const fsT2 = st.tag2 ? caber(st.tag2, iw - tw - 14, { fs: m ? 13 : 14, w: 600, sys: true }) : 0;
+    if (fsT2 >= (window.LETRA_REAL ? 11 : 9)) T(px + tw + (m ? 12 : 14), y + (m ? 38 : 42), st.tag2, { fs: fsT2, w: 600, c: THEME.mut, sys: true });   // si no cabe legible, sobra: el mensaje lo dice
     const maxL = 3;
     // Mensaje y nota tienen que caber encima de la raya de los datos: si no caben, el mensaje se encoge un poco
     const tope = y + Pn.h - (m ? 96 : 100);
