@@ -517,15 +517,23 @@ function pintarPanel(st) {
     });
     if (st.tag2) T(px + tw + (m ? 12 : 14), y + (m ? 38 : 42), st.tag2, { fs: caber(st.tag2, iw - tw - 14, { fs: m ? 13 : 14, w: 600, sys: true }), w: 600, c: THEME.mut, sys: true });
     const maxL = 3;
-    let fs = st.nota ? (m ? 15.5 : 16.5) : (m ? 16.5 : 17.5), lin;
-    do { lin = partir(st.msg, iw, { fs, w: 500 }); if (lin.length > maxL) fs -= 0.5; } while (lin.length > maxL && fs > 12);
-    const my = st.nota ? (m ? 72 : 80) : (m ? 76 : 84), lead = fs * (st.nota ? 1.27 : 1.36);
+    // Mensaje y nota tienen que caber encima de la raya de los datos: si no caben, el mensaje se encoge un poco
+    const tope = y + Pn.h - (m ? 96 : 100);
+    const lnN = st.nota ? partir(st.nota, iw, { fs: 11, sys: true }).slice(0, 2) : [];
+    const leadN = Math.max(16, letraLegible(11) * 1.18);   // interlineado de la nota con la letra ya agrandada
+    const altoN = lnN.length ? 14 + (lnN.length - 1) * leadN : 0;
+    let fs = st.nota ? (m ? 15.5 : 16.5) : (m ? 16.5 : 17.5), lin, my, lead;
+    do {
+        lin = partir(st.msg, iw, { fs, w: 500 });
+        my = st.nota ? (m ? 72 : 80) : (m ? 76 : 84); lead = fs * (st.nota ? 1.27 : 1.36);
+        const fin = y + my + Math.max(2, lin.length) * lead - (m ? 4 : 6) + altoN;
+        if (lin.length > maxL || fin > tope) fs -= 0.5; else break;
+    } while (fs > 12);
     lin.forEach((t, i) => T(px, y + my + i * lead, t, { fs, w: 500 }));
     let yl = y + my + Math.max(2, lin.length) * lead - (m ? 4 : 6);
-    if (st.nota) {   // nota en una o dos líneas, sin encogerla (legible desde el fondo del aula)
-        const ln = partir(st.nota, iw, { fs: 11, sys: true }).slice(0, 2);
-        ln.forEach((t, i) => T(px, yl + 6 + i * 16, t, { fs: 11, c: THEME.mut, sys: true }));
-        yl += 14 + (ln.length - 1) * 16;
+    if (lnN.length) {   // nota en una o dos líneas, sin encogerla (legible desde el fondo del aula)
+        lnN.forEach((t, i) => T(px, yl + 6 + i * leadN, t, { fs: 11, c: THEME.mut, sys: true }));
+        yl += altoN;
     }
     const ly = Math.min(yl, y + Pn.h - (m ? 96 : 100));
     forma(`M${px} ${ly}H${x + w - 24}`, { s: THEME.linea, sw: 1.4 });
@@ -553,7 +561,9 @@ function dibujarModelo() {
 function pintarModelo(Pl, I) {
     const Mo = LAY.modelo, m = LAY.movil, x = Mo.x, y = Mo.y, w = Mo.w, h = Mo.h;
     card(x, y, w, h, m ? 22 : 24);
-    const t = i18n.t(m ? 'Modelo: el cable por dentro' : 'Modelo: así imaginamos el cable por dentro'), fs = 14.5, tw = anchoT(t, { fs, w: 600 }) + 30;
+    const t = i18n.t(m ? 'Modelo: el cable por dentro' : 'Modelo: así imaginamos el cable por dentro');
+    let fs = 14.5; while (fs > 11 && anchoT(t, { fs, w: 600 }) + 30 > w - 80) fs -= 0.25;   // que quepa con el «1» al lado
+    const tw = anchoT(t, { fs, w: 600 }) + 30;
     forma(R(x + 16, y + 12, tw, 30, 15), { f: '#0f2c45', s: CF.cyan, sw: 2 });
     T(x + 31, y + 32, t, { fs, w: 600, c: '#eef7ff' });
     forma(E(x + 16 + tw + 18, y + 27, 11, 11), { f: CF.cyan, s: INK, sw: 2.2 });
@@ -566,13 +576,16 @@ function pintarModelo(Pl, I) {
     T(lx + 24, ly + 18, i18n.t('vibran en su sitio'), { fs: 13, c: THEME.mut, sys: true }); ly += 46;
     electron(lx + 8, ly - 5, 1.1);
     T(lx + 24, ly, i18n.t('electrones libres:'), { fs: 14, w: 700, c: THEME.elec });
-    T(lx + 24, ly + 18, mov ? i18n.t('avanzan muy despacio {f}', { f: Pl.marca.dir === 'd' ? '↓' : '←' }) : i18n.t('quietos: no hay corriente'), { fs: caber('avanzan muy despacio ←', x + w - lx - 30, { fs: 13, sys: true }), c: THEME.mut, sys: true }); ly += 44;
+    T(lx + 24, ly + 18, mov ? i18n.t('avanzan muy despacio {f}', { f: Pl.marca.dir === 'd' ? '↓' : '←' }) : i18n.t('quietos: no hay corriente'), { fs: caber('avanzan muy despacio ←', x + w - lx - 30, { fs: 13, sys: true }), c: THEME.mut, sys: true }); ly += 41;
     forma(`M${lx} ${ly - 8}H${x + w - 18}`, { s: THEME.linea, sw: 1.2 });
     const v = velocidadReal(I) * 1000, nps = electronesPorSegundo(I);
-    T(lx, ly + 12, i18n.t('velocidad real'), { fs: 13, c: THEME.mut, sys: true });
-    T(x + w - 18, ly + 12, mov ? (v < 0.01 ? fx(v, 3) : fx(v, 2)) + ' mm/s' : '0', { fs: 14.5, w: 700, a: 'end', c: THEME.text });
-    T(lx, ly + 33, i18n.t('cada segundo'), { fs: 13, c: THEME.mut, sys: true });
-    T(x + w - 18, ly + 33, mov ? potenciaDiez(nps) : '0', { fs: 14.5, w: 700, a: 'end', c: THEME.I });
+    const vTxt = mov ? (v < 0.01 ? fx(v, 3) : fx(v, 2)) + ' mm/s' : '0', nTxt = mov ? potenciaDiez(nps) : '0';
+    // el nombre, encogido lo justo para no montarse en la cifra
+    const hueco = (val) => x + w - 18 - anchoT(val, { fs: 14.5, w: 700 }) - 8 - lx;
+    T(lx, ly + 10, i18n.t('velocidad real'), { fs: caber(i18n.t('velocidad real'), hueco(vTxt), { fs: 13, sys: true }), c: THEME.mut, sys: true });
+    T(x + w - 18, ly + 10, vTxt, { fs: 14.5, w: 700, a: 'end', c: THEME.text });
+    T(lx, ly + 30, i18n.t('cada segundo'), { fs: caber(i18n.t('cada segundo'), hueco('1,9 · 10¹⁸'), { fs: 13, sys: true }), c: THEME.mut, sys: true });
+    T(x + w - 18, ly + 30, nTxt, { fs: 14.5, w: 700, a: 'end', c: THEME.I });
 }
 const SUPER = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 function potenciaDiez(v) {
