@@ -1,6 +1,11 @@
 // Traducións ao galego da interface: «texto en español» → «texto en galego».
 // Úsaas js/i18n.js cando a páxina se abre con ?lang=gl.
 window.I18N_GL = {
+  // Pestañas del móvil girado
+  "Modelo": "Modelo",
+  "Experimento": "Experimento",
+  "Explicación": "Explicación",
+  "Qué se ve": "Que se ve",
     // ── Cabeceira ──
     'Circuitos Eléctricos — Simulación Interactiva': 'Circuítos eléctricos — Simulación interactiva',
     'Circuitos Eléctricos': 'Circuítos eléctricos',

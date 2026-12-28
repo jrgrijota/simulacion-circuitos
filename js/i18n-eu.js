@@ -1,6 +1,11 @@
 // Interfazearen euskarazko itzulpenak: «texto en español» → «euskarazko testua».
 // js/i18n.js-k erabiltzen ditu orria ?lang=eu-rekin irekitzen denean.
 window.I18N_EU = {
+  // Pestañas del móvil girado
+  "Modelo": "Eredua",
+  "Experimento": "Esperimentua",
+  "Explicación": "Azalpena",
+  "Qué se ve": "Zer ikusten da",
     // ── Goiburua ──
     'Circuitos Eléctricos — Simulación Interactiva': 'Zirkuitu elektrikoak — Simulazio interaktiboa',
     'Circuitos Eléctricos': 'Zirkuitu elektrikoak',

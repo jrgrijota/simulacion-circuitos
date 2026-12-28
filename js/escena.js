@@ -526,7 +526,7 @@ function pintarPanel(st) {
     let fs = st.nota ? (m ? 15.5 : 16.5) : (m ? 16.5 : 17.5), lin, my, lead;
     do {
         lin = partir(st.msg, iw, { fs, w: 500 });
-        my = st.nota ? (m ? 72 : 80) : (m ? 76 : 84); lead = fs * (st.nota ? 1.27 : 1.36);
+        my = st.nota ? (m ? 72 : 80) : (m ? 76 : 84); lead = letraLegible(fs) * (st.nota ? 1.27 : 1.36);   // con la letra ya agrandada
         const fin = y + my + Math.max(2, lin.length) * lead - (m ? 4 : 6) + altoN;
         if (lin.length > maxL || fin > tope) fs -= 0.5; else break;
     } while (fs > 12);
@@ -1140,3 +1140,13 @@ function colocarSello() {
         ['left', 'top', 'right', 'bottom', 'transform'].forEach(k => { a.style[k] = ''; });
     }
 }
+
+// ── Móvil girado (escena-comun v1.6) ─────────────────────────────
+// Lo principal, entero y grande; lo demás, en pestañas (rectángulos en unidades del lienzo de escritorio)
+window.LETRA_APAISADO = true;
+window.VISTAS_APAISADO = [
+    { nombre: 'Experimento', x: 0, y: 0, w: 884, h: 680 },
+    { nombre: 'Explicación', x: 888, y: 0, w: 442, h: 260 },
+    { nombre: 'Modelo', x: 888, y: 258, w: 442, h: 206 },
+    { nombre: 'Gráfica', x: 888, y: 464, w: 442, h: 216 },
+];
